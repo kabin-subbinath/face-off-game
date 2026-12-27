@@ -1,0 +1,21 @@
+# Render blueprint for the FACE-OFF game server (the online multiplayer backend).
+#
+# Backend only: the game itself stays on its static website. Not building the
+# game here keeps the deploy fast and well inside the free plan's 512 MB of memory.
+services:
+  - type: web
+    name: face-off-server
+    runtime: node
+    plan: free
+    # Only the server's own packages (ws, tsx) are needed.
+    buildCommand: npm ci --omit=dev
+    startCommand: node --import tsx server/index.ts
+    healthCheckPath: /health
+    # Rooms live in memory, so there must be exactly one instance.
+    numInstances: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Optional: uncomment and set to your game's website to refuse everyone else.
+      # - key: ALLOWED_ORIGINS
+      #   value: https://your-game-website.example
